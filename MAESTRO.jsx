@@ -1203,7 +1203,7 @@ function App() {
             <h1>Portafolio HAPI</h1>
             <div className="brand-sub">
               {activeTab === 'bolsa'
-                ? 'Bolsa · Apex Clearing · jun 2025 – oct 2026 · USD'
+                ? 'Bolsa · Apex Clearing · jun 2025 – nov 2026 · USD'
                 : activeTab === 'crypto'
                   ? `Crypto · Bakkt · corte ${fd(crypto.cutDate)} · USD`
                   : activeTab === 'total'
@@ -1229,7 +1229,7 @@ function App() {
       {/* PESTAÑAS PRINCIPALES */}
       <nav className="tabs-nav" aria-label="Portafolios">
         <button className={`tab-btn ${activeTab === 'bolsa' ? 'active' : ''}`} onClick={() => setActiveTab('bolsa')}>
-          Bolsa <span className="tab-count">17 meses</span>
+          Bolsa <span className="tab-count">18 meses</span>
         </button>
         <button className={`tab-btn ${activeTab === 'crypto' ? 'active' : ''}`} onClick={() => setActiveTab('crypto')}>
           Crypto <span className="tab-count">{crypto.lots.length} lotes</span>
@@ -1435,7 +1435,7 @@ function App() {
           {/* TABLA DE POSICIONES Y ACTIVOS */}
           <div className="section reveal">
             <div className="section-header">
-              <h2 className="section-title">Posiciones <span className="section-sub">precios al 31 oct 2026</span></h2>
+              <h2 className="section-title">Posiciones <span className="section-sub">precios al 30 nov 2026</span></h2>
               <div className="search-input-wrapper">
                 <span className="search-icon"><Icons.Search /></span>
                 <input type="search" placeholder="Buscar activo" aria-label="Buscar activo" value={posSearch} onChange={e => setPosSearch(e.target.value)} />
@@ -1503,9 +1503,9 @@ function App() {
           {/* MARGEN EN USO */}
           <div className="section reveal">
             <div className="section-header">
-              <h2 className="section-title">Margen en uso <span className="section-sub">dinero prestado al cierre del 31 oct 2026 y en qué acciones está</span></h2>
+              <h2 className="section-title">Margen en uso <span className="section-sub">dinero prestado al cierre del 30 nov 2026 y en qué acciones está</span></h2>
             </div>
-            <MarginNow m={marginNow} f={f} fd={fd} base={marginNow.securities} baseLabel="de las acciones" asOf="31 oct 2026" />
+            <MarginNow m={marginNow} f={f} fd={fd} base={marginNow.securities} baseLabel="de las acciones" asOf="30 nov 2026" />
             <p className="note">
               La deuda total es la del estado de cuenta. El reparto por acción es una estimación: cada compra que subió la deuda abre un tramo,
               los aportes y dividendos pagan primero los tramos más viejos y una venta paga primero los de su misma acción. No depende de la barra de periodos.
@@ -1669,7 +1669,7 @@ function App() {
             <div className="card kpi reveal" style={{ '--i': 4 }}>
               <span className="kpi-label">Patrimonio total</span>
               <b className="kpi-val">{f(totalWealth)}</b>
-              <span className="kpi-meta">{`Crypto ${((crypto.mv / totalWealth) * 100).toFixed(1)}% · bolsa a 31 oct`}</span>
+              <span className="kpi-meta">{`Crypto ${((crypto.mv / totalWealth) * 100).toFixed(1)}% · bolsa a 30 nov`}</span>
             </div>
           </div>
 
@@ -1885,7 +1885,7 @@ function App() {
             <p className="note">
               Bolsa según los estados de cuenta de Apex; crypto tal como aparece en la pestaña Crypto (lotes de BTC a su costo y al precio vigente).
               La barra de periodos es la misma de la pestaña Bolsa (cambiarla aquí también la cambia allá). Esta tabla siempre muestra la distribución de hoy.
-              Las fechas no coinciden: la bolsa es el cierre del 31 oct 2026 y crypto {crypto.live ? 'usa el precio actual' : `el corte del ${fd(crypto.cutDate)}`}.
+              Las fechas no coinciden: la bolsa es el cierre del 30 nov 2026 y crypto {crypto.live ? 'usa el precio actual' : `el corte del ${fd(crypto.cutDate)}`}.
             </p>
           </div>
 
@@ -1894,7 +1894,7 @@ function App() {
             <div className="section-header">
               <h2 className="section-title">Margen en uso <span className="section-sub">dinero prestado de la bolsa · % del patrimonio de hoy</span></h2>
             </div>
-            <MarginNow m={marginNow} f={f} fd={fd} base={totalWealth} baseLabel="del patrimonio" asOf="31 oct 2026" />
+            <MarginNow m={marginNow} f={f} fd={fd} base={totalWealth} baseLabel="del patrimonio" asOf="30 nov 2026" />
             <p className="note">
               El margen solo existe en la bolsa (Apex); la crypto no tiene deuda. Tu patrimonio ya tiene la deuda restada (fila "Margen (deuda)" de la tabla de arriba).
               El reparto por acción es la misma estimación de la pestaña Bolsa.
@@ -2174,7 +2174,7 @@ function App() {
                   <div className="card kpi"><span className="kpi-label">Resultado neto del margen</span><b className={`kpi-val ${cls(margin.net)}`}>{sg(margin.net)}</b><span className="kpi-meta">ganancia − intereses</span></div>
                   <div className="card kpi"><span className="kpi-label">{margin.debtEnd > 0.004 ? 'Deuda al corte' : 'Pico de deuda'}</span><b className="kpi-val">{f(margin.debtEnd > 0.004 ? margin.debtEnd : margin.peakDebt)}</b><span className="kpi-meta">{`pico ${f(margin.peakDebt)} · ${margin.debtDays} días con deuda`}</span></div>
                 </div>
-                {margin.isLast && <MarginLimit m={marginNow} f={f} asOf="31 oct 2026" />}
+                {margin.isLast && <MarginLimit m={marginNow} f={f} asOf="30 nov 2026" />}
                 <div className="card table-card">
                   <div className="table-scroll">
                     <table className="data-table">
@@ -2222,7 +2222,7 @@ function App() {
                 <p className="note">
                   Estimación: el efectivo se reconstruye día a día con las fechas de operación (el estado no trae saldo diario de margen) y cada compra se marca con la parte que subió la deuda.
                   La ganancia con margen es la ganancia (costo promedio) de esas acciones, aunque la deuda se pague después; entradas antes que compras el mismo día.
-                  Los intereses pagados salen del estado de cuenta; los "por cobrar" se calculan al 8% anual sobre la deuda de cada día (así se obtienen exactamente los $2.00 de agosto) y aparecerán en el estado de noviembre.
+                  Los intereses pagados salen del estado de cuenta; los "por cobrar" se calculan a la tasa vigente (8 1/4% anual desde el cobro de noviembre) sobre la deuda de cada día y aparecerán en el próximo estado de cuenta.
                 </p>
               </>
             )}

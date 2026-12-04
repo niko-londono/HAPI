@@ -1,6 +1,6 @@
 # HAPI — Base de datos consolidada de estados de cuenta (Apex Clearing)
 
-> **Cobertura actual:** Jun 2025 a Oct 2026 (17 PDFs, 17 meses). **Ultimo mes incorporado: Oct 2026.**  
+> **Cobertura actual:** Jun 2025 a Nov 2026 (18 PDFs, 18 meses). **Ultimo mes incorporado: Nov 2026.**  
 > **Fuente:** estados de cuenta mensuales de la cuenta de inversion HAPI (corredor introductor HAPI, custodio Apex Clearing Corporation). Moneda: USD.  
 > **Objetivo de este archivo:** que NO haga falta volver a leer los PDFs ya procesados. Para un mes nuevo se lee SOLO el PDF nuevo y se anexa su informacion aqui (ver seccion 0).  
 > **Validacion:** todos los meses cuadran contra los totales impresos en los PDFs (suma de posiciones = Securities; Securities + FDIC + Cash = valor total; suma de compras/ventas = totales de la seccion de actividad; saldo de apertura = cierre del mes anterior; dividendos = YTD impreso).
@@ -28,7 +28,7 @@
 - **Cash sweep / FDIC (PAZ):** el efectivo sin invertir se barre automaticamente a un banco (`THE INSURED DEPOSIT PROGRAM`). Los movimientos SWEEP / REDEEMED / DIV REINV de esa seccion NO son aportes ni operaciones; solo mueven efectivo entre la cuenta y el banco. El nombre del banco cambia mes a mes (irrelevante).
 - **Liquidacion T+1:** las posiciones al cierre reflejan la fecha de LIQUIDACION. Una operacion hecha el ultimo dia habil del mes aparece como "Executed Trades Pending Settlement" y se lista en el mes siguiente (la cartera de cierre aun no la refleja). Casos: 2025-10-31 (2 ventas -> noviembre), 2026-04-30 (2 compras -> mayo), 2026-06-30 (venta de TQQQ -> julio). En la seccion 6 llevan la marca *op. MM-DD* con la fecha real de la operacion.
 - **Tipo de cuenta (columna ACCOUNT TYPE):** `C` = cash (tipo 1), `M` = margen (tipo 7). **Desde el 2026-07-02 la cartera esta en cuenta de margen** y los PDFs muestran "Margin account"; los movimientos `TFR CASH TO MARGIN`, `TFR MARGIN TO CASH`, `TYP ... TFR MARGIN FROM CASH` y `XFER` son traspasos internos (suman cero): NO son aportes ni operaciones. El mismo tipo de ruido aparece en mar 2026 (journals de 15 TQQQ entre tipo 1 y 7).
-- **Intereses de margen (Debit interest):** primer cargo en ago 2026 (2.00, 8%, saldo promedio 643, periodo 07-16 a 08-15). Restan al rendimiento.
+- **Intereses de margen (Debit interest):** primer cargo en ago 2026 (2.00, 8%, saldo promedio 643, periodo 07-16 a 08-15); segundo en nov 2026 (5.69, 8 1/4%, saldo promedio 1,183, periodo 10-16 a 11-15). Restan al rendimiento.
 - **Dividendos:** los montos de la seccion 4 son BRUTOS (los de la seccion "Dividends and Interest"); la retencion de impuesto de no residentes (~30%) se muestra aparte como *WH*. Dividendo neto = bruto - WH. Excepciones sin retencion: NVDA (0.01).
 - **Split:** NFLX hizo split 10:1 en nov 2025 (0.32139 -> 3.2139 acciones, costo 0). Ajustar historicos de precio de NFLX anteriores al 2025-11-17 si se grafican precios.
 - **Resultado mensual** (columna de la seccion 2) = valor total de cierre - valor total de apertura - (aportes - retiros + entradas desde Bakkt). Incluye ganancia realizada + no realizada + dividendos netos de intereses; los dividendos estan expresados antes de retencion en la seccion 4 pero el valor de la cuenta ya los refleja netos.
@@ -57,7 +57,8 @@
 | Ago 2026 | 7127.30 | 7391.27 | 100.89 | 0.00 | **7492.16** | 394.00 | 404.00 | 0.00 | 374.86 | 1009.74 | 1080.14 |
 | Sep 2026 | 7492.16 | 7278.33 | 1087.69 | 1.78 | **8367.80** | 325.00 | 0.00 | 0.00 | 550.64 | 1651.45 | 2310.60 |
 | Oct 2026 | 8367.80 | 8078.84 | 0.00 | -47.13 | **8031.71** | 750.00 | 0.00 | 0.00 | -1086.09 | 3073.20 | 1185.96 |
-| **Total** | | | | | **8031.71** | **8891.37** | **1074.73** | **0.92** | **214.15** | 20693.59 | 12811.73 |
+| Nov 2026 | 8031.71 | 9401.89 | 0.00 | -1498.27 | **7903.62** | 440.00 | 0.00 | 0.00 | -568.09 | 1885.45 | 0.00 |
+| **Total** | | | | | **7903.62** | **9331.37** | **1074.73** | **0.92** | **-353.94** | 22579.04 | 12811.73 |
 
 Notas por mes:
 
@@ -78,6 +79,7 @@ Notas por mes:
 - **Ago 2026:** Primer cargo por interes de margen (debit interest): 2.00 (periodo 07-16 a 08-15, tasa 8%, saldo promedio 643). El PDF trae la pagina 2 con una tabla de "YTD" y de ahi en adelante las paginas numeradas corridas.
 - **Sep 2026:** Se vende TODO el TQQQ (queda en 0) y se rota META -> GOOGL (GOOGL pasa a ser la posicion mas grande, 28.6%). Los 1,084.60 de la venta de TQQQ quedaron como efectivo (FDIC sweep).
 - **Oct 2026:** Se vuelve a abrir TQQQ con 7 compras (36.24837, pasa a ser la 2a posicion) usando el efectivo de septiembre; ventas parciales de MSFT (0.7 + 0.6) y META (0.66); compra de GOOGL el 10-27. Mes de fuerte caida (-1,086.09): META -52% y MSFT -51% en valor por las ventas, pero tambien bajan GOOGL, TQQQ y SMH de precio. Cierre con saldo de margen NEGATIVO (-47.13, debito al 0.58%): el aporte de 750.00 del 10-28 no alcanzo a cubrir las compras. Hay 4 journals internos de 18 TQQQ entre tipo 2 y 7 (10-19/10-20) y traspasos TFR CASH/MARGIN: ignorar. Debit interest 0.00 este mes.
+- **Nov 2026:** Solo compras, sin ventas: VGT nuevo (13.14457 por 1,500.15 el 11-03; precio ~114, el VGT cotiza con split), mas SMH (0.64653, 300.15) y NVDA vuelve (0.5178, 85.15). Todo con margen: el saldo de margen pasa de -47.13 a -1,498.27 (13.7% del portafolio segun el PDF; 19% de la cuenta). Aporte 440.00 el 11-20. Debit interest 5.69 el 11-16 (10-16 a 11-15 @ 8 1/4%, AVBAL 1,183). Sin dividendos. TQQQ queda repartido en 36 tipo O + 0.24837 tipo M; los ~12 journals de TQQQ entre tipo 2 y 7 son internos: ignorar. Resultado -568.09 (TQQQ 62.01 -> 50.37, QQQ, MSFT, VOO, GLD y SMH bajan; GOOGL y META suben).
 
 ---
 
@@ -118,8 +120,9 @@ Tipo: **Aporte** = Journal from HAPI; **Retiro** = Journal to BAKKT (pasa a Cryp
 | 2026-08-17 | Aporte | 394.00 |
 | 2026-09-01 | Aporte | 325.00 |
 | 2026-10-28 | Aporte | 750.00 |
+| 2026-11-20 | Aporte | 440.00 |
 
-**Totales:** aportes 8891.37 | retiros 1074.73 | entradas desde Bakkt 0.92 | **capital neto aportado 7817.56**.
+**Totales:** aportes 9331.37 | retiros 1074.73 | entradas desde Bakkt 0.92 | **capital neto aportado 8257.56**.
 
 ---
 
@@ -160,10 +163,10 @@ Totales por periodo:
 | Periodo | Bruto | Retencion | Neto |
 |---|---:|---:|---:|
 | 2025 (jun-dic) | 6.28 | 1.89 | 4.39 |
-| 2026 (ene-oct) | 21.09 | 6.33 | 14.76 |
+| 2026 (ene-nov) | 21.09 | 6.33 | 14.76 |
 | **Total** | **27.37** | **8.22** | **19.15** |
 
-Otros: intereses bancarios recibidos 0.02 (05-18: 0.01; 07-16: 0.01); intereses de margen pagados 2.00 (ago 2026).
+Otros: intereses bancarios recibidos 0.02 (05-18: 0.01; 07-16: 0.01); intereses de margen pagados 7.69 (ago 2026: 2.00; nov 2026: 5.69).
 
 ---
 
@@ -371,6 +374,23 @@ Formato: simbolo | cantidad | precio | valor. El "% cartera" se puede recalcular
 | GLD | 1.19124 | 355.78 | 423.82 |
 | VOO | 1.39456 | 694.81 | 968.95 |
 | SMH | 0.2788 | 522.49 | 145.67 |
+
+### Nov 2026 — Securities 9401.89 | FDIC 0.00 | Efectivo/Margen -1498.27 | **Total 7903.62**
+
+| Simbolo | Cantidad | Precio | Valor |
+|---|---:|---:|---:|
+| GOOGL | 8.20004 | 295.16 | 2420.32 |
+| META | 0.85914 | 633.47 | 544.24 |
+| QQQ | 1.22349 | 658.15 | 805.24 |
+| MSFT | 1.19708 | 487.20 | 583.22 |
+| NVDA | 0.5178 | 152.55 | 78.99 |
+| TQQQ | 36.24837 | 50.37 | 1825.83 |
+| GLD | 1.19124 | 332.15 | 395.67 |
+| VGT | 13.14457 | 106.08 | 1394.38 |
+| VOO | 1.39456 | 672.84 | 938.32 |
+| SMH | 0.92533 | 449.22 | 415.68 |
+
+(TQQQ en el PDF: 0.24837 tipo M = 12.51 + 36 tipo O = 1813.32.)
 
 Simbolos: QQQ = Invesco QQQ Trust; SCHD = Schwab US Dividend Equity ETF; VT = Vanguard Total World Stock ETF; VOO = Vanguard S&P 500 ETF; NDAQ = Nasdaq Inc; SPY = SPDR S&P 500 ETF Trust; GOOGL = Alphabet Inc Clase A; NVDA = NVIDIA; META = Meta Platforms Clase A; VGT = Vanguard Information Technology ETF; NFLX = Netflix; SPOT = Spotify Technology; TQQQ = ProShares UltraPro QQQ (3x); AMZN = Amazon; MSFT = Microsoft; GLD = SPDR Gold Shares; SMH = VanEck Semiconductor ETF.
 
@@ -613,21 +633,31 @@ Total compras 1651.45 | Total ventas 2310.60
 
 Total compras 3073.20 | Total ventas 1185.96
 
+### Nov 2026
+
+| Fecha | Op. | Simbolo | Cantidad | Precio | Importe |
+|---|---|---|---:|---:|---:|
+| 2026-11-03 | COMPRA | VGT | 13.14457 | 114.1155 | 1500.15 |
+| 2026-11-06 | COMPRA | SMH | 0.64653 | 464.0117 | 300.15 |
+| 2026-11-13 | COMPRA | NVDA | 0.5178 | 164.1555 | 85.15 |
+
+Total compras 1885.45 | Total ventas 0.00
+
 ---
 
-## 7. Metricas acumuladas (jun 2025 - Oct 2026)
+## 7. Metricas acumuladas (jun 2025 - Nov 2026)
 
 | Concepto | Monto USD |
 |---|---:|
-| Aportes totales (Journal from HAPI) | 8891.37 |
+| Aportes totales (Journal from HAPI) | 9331.37 |
 | Retiros a Bakkt/Crypto (Journal to BAKKT) | 1074.73 |
 | Entradas desde Bakkt | 0.92 |
-| **Capital neto aportado a Bolsa** | **7817.56** |
-| Valor total de la cuenta al cierre (Oct 2026) | 8031.71 |
-| **Resultado acumulado (valor - capital neto)** | **214.15** |
-| Rendimiento simple sobre capital neto | 2.74% |
+| **Capital neto aportado a Bolsa** | **8257.56** |
+| Valor total de la cuenta al cierre (Nov 2026) | 7903.62 |
+| **Resultado acumulado (valor - capital neto)** | **-353.94** |
+| Rendimiento simple sobre capital neto | -4.29% |
 | Dividendos brutos / retencion / netos | 27.37 / 8.22 / 19.15 |
-| Intereses de margen pagados | 2.00 |
+| Intereses de margen pagados | 7.69 |
 
 El resultado acumulado incluye ganancia realizada + no realizada + dividendos netos - intereses de margen. Es un rendimiento simple (no ponderado por tiempo); para un TWR/MWR usar los flujos fechados de la seccion 3 y los valores de cierre de la seccion 2.
 
@@ -654,5 +684,6 @@ El resultado acumulado incluye ganancia realizada + no realizada + dividendos ne
 | Ago 2026 | AGOSTO2026.pdf |
 | Sep 2026 | SEPTIEMBRE2026.pdf |
 | Oct 2026 | OCTUBRE2026.pdf |
+| Nov 2026 | NOVIEMBRE2026.pdf |
 
-**Pendiente:** noviembre 2026 (el estado se genera despues del cierre del mes). Al llegar, seguir el protocolo de la seccion 0 y anotar aqui el nombre del PDF.
+**Pendiente:** diciembre 2026 (el estado se genera despues del cierre del mes). Al llegar, seguir el protocolo de la seccion 0 y anotar aqui el nombre del PDF.
