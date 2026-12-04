@@ -32,6 +32,7 @@ Formato de fechas de la foto: **DD/MM/YYYY**. Aqui se guardan como **YYYY-MM-DD*
 | Corte | Activo | Cantidad | Precio mercado | Costo total | Valor mercado | Ganancia total $ | Ganancia total % | Dia % | Dia $ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2026-10-17 (foto recibida) | BTC-USD | 0.013244 | 81,276.05 | 1,006.74 | 1,076.39 | +69.65 | +6.92% | -0.28% | -2.97 |
+| 2026-11-30 (solo precio, sin foto) | BTC-USD | 0.013244 | 59,539.50 | 1,006.74 | 788.54 | -218.20 | -21.67% | — | — |
 
 Nota: la fila de resumen de la foto mostraba otro valor sin etiqueta visible, **75,673.49**, junto al precio 81,276.05. El precio de mercado es 81,276.05 (cuadra: 0.013244 x 81,276.05 = 1,076.4). 75,673.49 no coincide exactamente con el costo promedio ponderado (1,006.74 / 0.013244 = 76,016); confirmar con Nicolas que significa esa columna si se necesita.
 
@@ -101,3 +102,4 @@ Para el total del patrimonio de Nicolas: Bolsa (cierre en `HAPI_estados_de_cuent
 | Corte | Fuente | Notas |
 |---|---|---|
 | 2026-10-17 | Foto Share Lots BTC-USD (recibida 2026-10-17) | Primer corte; 8 lotes. Confirmar si representa cierre de septiembre u octubre 2026. |
+| 2026-11-30 | Solo precio (cierre diario Coinbase 30-nov-2026: 59,539.50), misma cantidad del corte del 17-oct | Nicolas puso en la app un precio manual aprox. del 30-nov; sin foto Share Lots nueva, los lotes no cambian. |
