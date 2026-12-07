@@ -1042,20 +1042,24 @@ function App() {
   const divCls = k => (k === 'Otros' ? 's-other' : `s${['VOO', 'MSFT', 'META', 'QQQ', 'TQQQ'].indexOf(k) + 1}`);
   const endLabel = dash.lastMonth.endsWith('-12') ? 'Cierre' : `Corte ${lab(dash.lastMonth)}`;
 
-  // Impuestos: la tasa la pone el usuario (depende del país); se recuerda en este navegador
+  // Impuestos: escala del ISR de la DGII (República Dominicana) para personas físicas. La ganancia de capital
+  // se suma a los demás ingresos y paga la tasa marginal del tramo: 0% (exento), 15%, 20% o 25%.
+  // Por defecto 15% (primer tramo gravado); el usuario elige su tramo o escribe otra tasa. Se recuerda en este navegador.
+  const DGII_RATES = [0, 15, 20, 25];
+  const DGII_DEFAULT = '15';
   const [taxYear, setTaxYear] = useState(() => years[years.length - 1]);
   const [taxOpts, setTaxOpts] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('hapi_tax') || 'null');
-      if (saved) return { rate: saved.rate || '', includeDiv: saved.includeDiv !== false, credit: saved.credit !== false };
+      if (saved) return { rate: saved.rate !== undefined && saved.rate !== '' ? String(saved.rate) : DGII_DEFAULT, includeDiv: saved.includeDiv !== false, credit: saved.credit !== false };
     } catch (e) {}
-    return { rate: '', includeDiv: true, credit: true };
+    return { rate: DGII_DEFAULT, includeDiv: true, credit: true };
   });
   useEffect(() => {
     try { localStorage.setItem('hapi_tax', JSON.stringify(taxOpts)); } catch (e) {}
   }, [taxOpts]);
   const taxRate = parseFloat(String(taxOpts.rate).replace(',', '.'));
-  const hasRate = taxRate > 0 && taxRate <= 100;
+  const hasRate = taxRate >= 0 && taxRate <= 100;
   const taxCalc = opts => computeTaxes(opts.year, { rate: hasRate ? taxRate : 0, includeDiv: taxOpts.includeDiv, credit: taxOpts.credit });
   const taxByYear = useMemo(
     () => years.map(y => ({ y, ...taxCalc({ year: computeYearDashboard(portfolioData, y) }) })),
@@ -2314,8 +2318,19 @@ function App() {
               ))}
             </div>
             <div className="section-tools tax-controls">
+              <div className="segmented" role="group" aria-label="Tramo DGII">
+                {DGII_RATES.map(r => (
+                  <button
+                    key={r}
+                    className={taxRate === r ? 'active' : ''}
+                    aria-pressed={taxRate === r}
+                    title={r === 0 ? 'Exento: ingresos totales bajo el mínimo exento de la DGII' : `Tramo DGII del ${r}% (tasa marginal)`}
+                    onClick={() => setTaxOpts(o => ({ ...o, rate: String(r) }))}
+                  >{r === 0 ? 'Exento' : `${r}%`}</button>
+                ))}
+              </div>
               <label className="rate-input">
-                <span>Tasa de impuesto</span>
+                <span>Tasa DGII</span>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -2347,12 +2362,12 @@ function App() {
               {hasRate ? (
                 <div className="hero-line">
                   <b className="kpi-val hero-val">{f(tax.tax)}</b>
-                  <span className="tag">{`${taxRate}% sobre ${f(tax.taxable)}`}</span>
+                  <span className="tag">{`${taxRate}% DGII sobre ${f(tax.taxable)}`}</span>
                 </div>
               ) : (
                 <div className="empty-state">
                   <b>Ingresa tu tasa de impuesto</b>
-                  <span>Depende del país donde declaras. Escríbela arriba (por ejemplo 15) y el cálculo se hace al instante.</span>
+                  <span>Elige tu tramo de la DGII arriba (Exento, 15%, 20% o 25%) y el cálculo se hace al instante.</span>
                 </div>
               )}
               <div className="hero-stats">
@@ -2476,9 +2491,11 @@ function App() {
               </div>
             </div>
             <p className="note">
-              Estimación orientativa, no asesoría tributaria. Usa costo promedio para la ganancia de cada venta y montos en USD;
-              tu país puede exigir otro método (por ejemplo FIFO), convertir a moneda local con la tasa de cada fecha, permitir arrastrar pérdidas entre años
-              o tratar distinto los dividendos. La crypto no tiene ventas registradas, así que no genera impuesto por ahora. La tasa se guarda solo en este navegador.
+              Estimación orientativa, no asesoría tributaria. Tasa según la escala del ISR de la DGII para personas físicas residentes
+              (Código Tributario, arts. 269 y 289): la ganancia realizada se suma a tus otros ingresos del año y paga la tasa de tu tramo:
+              0% hasta el mínimo exento, luego 15%, 20% y 25%. Por defecto se usa 15%; elige Exento si no tienes otros ingresos y la ganancia
+              no supera el mínimo exento. La retención de EE. UU. sobre dividendos se descuenta como crédito (art. 274). La DGII pide montos
+              en pesos con la tasa de cada fecha; aquí se usa costo promedio y USD. La crypto no tiene ventas registradas, así que no genera impuesto por ahora. La tasa se guarda solo en este navegador.
             </p>
           </div>
         </section>
