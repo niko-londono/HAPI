@@ -70,6 +70,23 @@
     '2026-09': 7651.54, '2026-10': 7580.07, '2026-11': 7344.73
   };
 
+  // IPC de EE. UU. (CPI-U, CPIAUCSL, desestacionalizado). Fuente: FRED / BLS. Mide la pérdida de poder de compra del dólar.
+  // 2025-10 no se publicó (cierre del gobierno de EE. UU.): media geométrica de sep y nov. Un mes sin dato usa el último publicado.
+  const CPI = {
+    '2025-05': 320.620, '2025-06': 321.435, '2025-07': 322.169, '2025-08': 323.291,
+    '2025-09': 324.245, '2025-10': 324.654, '2025-11': 325.063, '2025-12': 326.031,
+    '2026-01': 326.588, '2026-02': 327.460, '2026-03': 330.293, '2026-04': 332.407,
+    '2026-05': 333.979, '2026-06': 332.568, '2026-07': 332.813, '2026-08': 334.131,
+    '2026-09': 336.298, '2026-10': 337.476
+  };
+  const cpiMonths = Object.keys(CPI).sort();
+  const cpiAt = m => {
+    if (CPI[m]) return { v: CPI[m], m, est: false };
+    const prev = cpiMonths.filter(k => k < m);
+    const k = prev.length ? prev[prev.length - 1] : cpiMonths[0];
+    return { v: CPI[k], m: k, est: true };
+  };
+
   // Nombres completos de los activos
   const N = {
     GOOGL: 'Alphabet',
@@ -362,14 +379,26 @@
   // Certificado a tasa fija (por defecto 8% efectivo anual), capitalizado mes a mes
   const CERT_RATE = 0.08;
 
-  function computeBenchmark(S, certRate) {
+  // opts.inflation: descuenta el IPC de EE. UU. (rendimiento real). opts.taxRate (0–1): impuesto sobre la ganancia del
+  // portafolio y del S&P 500, como si se vendiera en ese mes (solo si hay ganancia). opts.certTax (0–1): retención fija sobre
+  // los intereses del certificado, descontada cada mes. Los montos en dólares ("Mismo dinero en...") quedan nominales.
+  function computeBenchmark(S, certRate, opts = {}) {
     if (!S || !S.length) return null;
     const CERT_RATE_USED = Number.isFinite(certRate) ? certRate : CERT_RATE;
     const CERT_MONTHLY = Math.pow(1 + CERT_RATE_USED, 1 / 12) - 1;
+    const taxRate = opts.taxRate > 0 ? opts.taxRate : 0;
+    const certTax = opts.certTax > 0 ? opts.certTax : 0;
+    const inflation = !!opts.inflation;
+    const CERT_NET = CERT_MONTHLY * (1 - certTax);
+    const cpi0 = cpiAt(prevMonth(S[0].m));
+    let cpiEst = null;
+    const afterTax = g => (g > 0 ? g * (1 - taxRate) : g);
+    const real = (g, defl) => ((1 + g) / defl - 1) * 100;
     const startVal = S[0].v - S[0].pl - (S[0].d - S[0].w);
     let cp = 1;
     let cs = 1;
     let cc = 1;
+    let ccn = 1;
     let sim = startVal;
     let simCert = startVal;
     const rows = [];
@@ -384,10 +413,16 @@
       const fl = r.d - r.w;
       sim = sim * (1 + sr) + fl * Math.sqrt(1 + sr);
       cc *= 1 + CERT_MONTHLY;
+      ccn *= 1 + CERT_NET;
       simCert = simCert * (1 + CERT_MONTHLY) + fl * Math.sqrt(1 + CERT_MONTHLY);
+      const c = cpiAt(r.m);
+      if (c.est && inflation && !cpiEst) cpiEst = { month: r.m, from: c.m };
+      const defl = inflation ? c.v / cpi0.v : 1;
       rows.push({
-        m: r.m, port: pr * 100, spx: sr * 100, cert: CERT_MONTHLY * 100, diff: (pr - sr) * 100,
-        cumPort: (cp - 1) * 100, cumSpx: (cs - 1) * 100, cumCert: (cc - 1) * 100, v: r.v, sim, simCert, spxClose: b
+        m: r.m, port: pr * 100, spx: sr * 100, cert: CERT_NET * 100, diff: (pr - sr) * 100,
+        cumPort: real(afterTax(cp - 1), defl), cumSpx: real(afterTax(cs - 1), defl), cumCert: real(ccn - 1, defl),
+        nomPort: (cp - 1) * 100, nomSpx: (cs - 1) * 100, nomCert: (cc - 1) * 100, infl: (c.v / cpi0.v - 1) * 100,
+        v: r.v, sim, simCert, spxClose: b
       });
     }
     if (!rows.length) return null;
@@ -398,12 +433,22 @@
       rows,
       annPort: annualize(last.cumPort),
       annSpx: annualize(last.cumSpx),
+      annCert: annualize(last.cumCert),
       start: prevMonth(rows[0].m),
       startVal,
       cumPort: last.cumPort,
       cumSpx: last.cumSpx,
       cumCert: last.cumCert,
       certRate: +(CERT_RATE_USED * 100).toFixed(4),
+      taxRate: taxRate * 100,
+      certTax: certTax * 100,
+      inflation,
+      adjusted: inflation || taxRate > 0 || certTax > 0,
+      cumInfl: last.infl,
+      nomPort: last.nomPort,
+      nomSpx: last.nomSpx,
+      nomCert: last.nomCert,
+      cpiEst,
       simCert: last.simCert,
       edgeCert: last.v - last.simCert,
       alpha: last.cumPort - last.cumSpx,
@@ -828,6 +873,7 @@
     getPeriodSummary,
     computeBenchmark,
     SPX,
+    CPI,
     getYears,
     computeYearDashboard,
     computeMargin,

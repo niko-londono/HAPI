@@ -332,11 +332,11 @@ function BenchmarkChart({ bench, lab, pc, showSpan }) {
   return (
     <div className="card chart-card reveal">
       <div className="card-head">
-        <h3 className="card-title">Rendimiento acumulado {showSpan && <span className="bench-span">{spanText(bench.rows.length)}</span>} <span className="section-sub">{`base 0% al cierre de ${lab(bench.start)}`}</span></h3>
+        <h3 className="card-title">Rendimiento acumulado {showSpan && <span className="bench-span">{spanText(bench.rows.length)}</span>} <span className="section-sub">{`base 0% al cierre de ${lab(bench.start)}${bench.adjusted ? ` · ${[bench.inflation && 'sin inflación', (bench.taxRate > 0 || bench.certTax > 0) && 'después de impuestos'].filter(Boolean).join(' y ')}` : ''}`}</span></h3>
         <div className="chart-legend">
           <span className="legend-item" title={annTip}><span className="legend-chip bench-port"></span>{`Mi portafolio ${ann(bench.annPort)} anual`}</span>
           <span className="legend-item" title={annTip}><span className="legend-chip bench-spx"></span>{`S&P 500 ${ann(bench.annSpx)} anual`}</span>
-          <span className="legend-item"><span className="legend-chip bench-cert"></span>{`Certificado ${bench.certRate}% anual`}</span>
+          <span className="legend-item"><span className="legend-chip bench-cert"></span>{`Certificado ${bench.certRate}%${bench.adjusted ? ` → ${ann(bench.annCert)}` : ''} anual`}</span>
         </div>
       </div>
 
@@ -389,6 +389,7 @@ function BenchmarkChart({ bench, lab, pc, showSpan }) {
             <div className="tooltip-row"><span>Portafolio acumulado</span><span className={port[t] >= 0 ? 'p' : 'n'}>{pc(port[t])}</span></div>
             <div className="tooltip-row"><span>S&amp;P 500 acumulado</span><span className={spx[t] >= 0 ? 'p' : 'n'}>{pc(spx[t])}</span></div>
             <div className="tooltip-row"><span>{`Certificado ${bench.certRate}% acum.`}</span><span className={cert[t] >= 0 ? 'p' : 'n'}>{pc(cert[t])}</span></div>
+            {r && bench.inflation && <div className="tooltip-row"><span>Inflación acumulada</span><span>{pc(r.infl)}</span></div>}
             {t > 0 && <div className="tooltip-row"><span>Diferencia</span><span className={port[t] - spx[t] >= 0 ? 'p' : 'n'}>{pts2(port[t] - spx[t])}</span></div>}
           </div>
         )}
@@ -963,7 +964,18 @@ function App() {
   }, [certInput]);
   const certPct = parseFloat(String(certInput).replace(',', '.'));
   const certValid = Number.isFinite(certPct) && certPct >= -50 && certPct <= 100;
-  const bench = useMemo(() => computeBenchmark(selectedMonths, certValid ? certPct / 100 : 0.08), [selectedMonths, certValid, certPct]);
+  // SP500 «realista»: inflación de EE. UU. y la tasa elegida en Impuestos (certificado: retención fija del 10%)
+  const CERT_TAX = 10;
+  const [realOpts, setRealOpts] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('hapi_real') || 'null');
+      if (saved) return { inflation: saved.inflation !== false, taxes: saved.taxes !== false };
+    } catch (e) {}
+    return { inflation: true, taxes: true };
+  });
+  useEffect(() => {
+    try { localStorage.setItem('hapi_real', JSON.stringify(realOpts)); } catch (e) {}
+  }, [realOpts]);
 
   const periodSummary = useMemo(() => {
     return getPeriodSummary(selectedMonths);
@@ -1066,6 +1078,15 @@ function App() {
     [years, portfolioData, taxOpts]
   );
   const tax = taxByYear.find(t => t.y === taxYear);
+  const benchTax = realOpts.taxes && hasRate ? taxRate : 0;
+  const bench = useMemo(
+    () => computeBenchmark(selectedMonths, certValid ? certPct / 100 : 0.08, {
+      inflation: realOpts.inflation,
+      taxRate: benchTax / 100,
+      certTax: realOpts.taxes ? CERT_TAX / 100 : 0
+    }),
+    [selectedMonths, certValid, certPct, realOpts, benchTax]
+  );
   const taxYearData = useMemo(() => computeYearDashboard(portfolioData, taxYear), [portfolioData, taxYear]);
 
   // Vista Total por periodo (misma barra que Bolsa): bolsa según los estados de Apex; crypto tal como la pestaña Crypto.
@@ -1281,6 +1302,14 @@ function App() {
               />
               <em>%</em>
             </label>
+            <label className="check" title="Descuenta la inflación de EE. UU. (IPC): rendimiento en poder de compra">
+              <input type="checkbox" checked={realOpts.inflation} onChange={e => setRealOpts(o => ({ ...o, inflation: e.target.checked }))} />
+              Restar inflación
+            </label>
+            <label className="check" title="Portafolio y S&P 500: la tasa elegida en la pestaña Impuestos. Certificado: retención fija del 10%">
+              <input type="checkbox" checked={realOpts.taxes} onChange={e => setRealOpts(o => ({ ...o, taxes: e.target.checked }))} />
+              {`Restar impuestos (${hasRate ? taxRate : 0}% · cert. ${CERT_TAX}%)`}
+            </label>
             {bench && (
               <div className="toolbar-note">
                 {`${lab(bench.rows[0].m)} – ${lab(bench.rows[bench.rows.length - 1].m)} · ${bench.rows.length} ${bench.rows.length > 1 ? 'meses' : 'mes'}`}
@@ -1307,6 +1336,10 @@ function App() {
                   </div>
                   <p className="footnote">
                     Rendimiento ponderado en el tiempo: se encadena el % de cada mes, así los depósitos no cuentan como ganancia. S&amp;P 500 = índice de precio (^GSPC, sin dividendos). Certificado = tasa fija del {bench.certRate}% efectivo anual, capitalizada cada mes; cámbiala en el campo «Certificado» de arriba para ver otros escenarios.
+                    {bench.taxRate > 0 && ` Impuestos: ${bench.taxRate}% (tramo DGII elegido en Impuestos) sobre la ganancia del portafolio y del S&P 500 como si vendieras en ese mes; las pérdidas no pagan.`}
+                    {bench.certTax > 0 && ` Certificado: retención del ${bench.certTax}% sobre los intereses de cada mes.`}
+                    {bench.inflation && ` Inflación: IPC de EE. UU. (${pc(bench.cumInfl)} en el periodo${bench.cpiEst ? `; ${lab(bench.cpiEst.month)} sin publicar, se usa ${lab(bench.cpiEst.from)}` : ''}).`}
+                    {bench.adjusted && ` Sin ajustes: portafolio ${pc(bench.nomPort)} · S&P 500 ${pc(bench.nomSpx)} · certificado ${pc(bench.nomCert)}. Los montos en dólares de las tarjetas son nominales.`}
                   </p>
                 </div>
                 <div className="card kpi reveal" style={{ '--i': 1 }}>
