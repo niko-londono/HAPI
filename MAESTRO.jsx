@@ -2355,6 +2355,10 @@ function App() {
             </div>
           </div>
           {taxOpts.rate !== '' && !hasRate && <p className="inline-error">La tasa debe estar entre 0 y 100%.</p>}
+          <p className="tax-hint">
+            <b>¿Cuál elegir?</b> Según tu salario mensual en RD$ (después de AFP y SFS):
+            {' '}hasta 34,685 → <b>Exento</b> · hasta 52,027 → <b>15%</b> · hasta 72,260 → <b>20%</b> · más de 72,260 → <b>25%</b>.
+          </p>
 
           <div className="kpi-grid">
             <div className="card kpi hero reveal" style={{ '--i': 0 }}>
