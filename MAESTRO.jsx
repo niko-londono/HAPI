@@ -1159,6 +1159,26 @@ function App() {
     return { year: y, ...t, months: months.length, isStart: i === 0 };
   }).reverse(), [years, portfolioData, crypto, totalWealth]);
 
+  // Pestaña Anual: solo bolsa (Total ya junta bolsa + crypto y Crypto muestra lo suyo).
+  // Rendimiento = ponderado en el tiempo (encadena el % de cada mes, como SP500): los depósitos no lo mueven.
+  // Sobre lo aportado = ponderado por dinero (Modified Dietz del año): cada flujo pesa los meses que estuvo invertido (a mitad de mes).
+  const annualBolsa = useMemo(() => {
+    const R = portfolioData.R;
+    return years.map((y, i) => {
+      const months = R.filter(r => r.m.startsWith(y));
+      const idx = R.findIndex(r => r.m === months[0].m);
+      const startValue = idx > 0 ? R[idx - 1].v : 0;
+      const N = months.length;
+      const capital = months.reduce((t, r) => t + r.d - r.w, 0);
+      const value = months[N - 1].v;
+      const gain = value - startValue - capital;
+      const twr = (months.reduce((c, r) => c * (1 + (r.base > 0 ? r.pl / r.base : 0)), 1) - 1) * 100;
+      const avgCapital = startValue + months.reduce((t, r, k) => t + (r.d - r.w) * ((N - k - 0.5) / N), 0);
+      const dietz = avgCapital > 0 ? (gain / avgCapital) * 100 : 0;
+      return { year: y, first: months[0].m, last: months[N - 1].m, months: N, isStart: i === 0, startValue, capital, gain, value, twr, dietz, avgCapital };
+    }).reverse();
+  }, [years, portfolioData]);
+
   // Crecimiento del dashboard: bolsa + crypto (mismo cálculo que Anual). Los traspasos a crypto quedan dentro del portafolio.
   const dashTotal = annual.find(a => a.year === dashYear);
   const grow = {
@@ -1236,7 +1256,7 @@ function App() {
                     : activeTab === 'dashboard'
                       ? `Dashboard · bolsa + crypto · ${dashYear} · USD`
                       : activeTab === 'anual'
-                        ? 'Anual · bolsa + crypto · USD'
+                        ? 'Anual · solo bolsa · USD'
                         : activeTab === 'sp500'
                           ? 'SP500 · bolsa vs índice S&P 500 · USD'
                         : `Impuestos · estimación · ${taxYear} · USD`}
@@ -2310,16 +2330,16 @@ function App() {
         <section aria-label="Anual">
           <div className="section reveal">
             <div className="section-header">
-              <h2 className="section-title">Rendimiento anual <span className="section-sub">bolsa + crypto</span></h2>
+              <h2 className="section-title">Rendimiento anual <span className="section-sub">solo bolsa</span></h2>
             </div>
             <div className="card table-card">
               <div className="table-scroll">
                 <table className="data-table">
                   <thead>
-                    <tr><th>Año</th><th>Valor inicial</th><th>Aportado neto</th><th>Ganancia</th><th>Rendimiento</th><th>Valor final</th></tr>
+                    <tr><th>Año</th><th>Valor inicial</th><th>Aportado neto</th><th>Ganancia</th><th title="Ponderado en el tiempo: los depósitos y retiros no lo afectan">Rendimiento</th><th title="Ponderado por dinero: la ganancia sobre el capital promedio invertido en el año">Sobre lo aportado</th><th>Valor final</th></tr>
                   </thead>
                   <tbody>
-                    {annual.map(a => (
+                    {annualBolsa.map(a => (
                       <tr key={a.year}>
                         <td className="strong">
                           {a.year}
@@ -2329,7 +2349,8 @@ function App() {
                         <td>{f(a.startValue)}</td>
                         <td>{f(a.capital)}</td>
                         <td className={cls(a.gain)}>{sg(a.gain)}</td>
-                        <td className={cls(a.gainPct)}>{pc(a.gainPct)}</td>
+                        <td className={`strong ${cls(a.twr)}`}>{pc(a.twr)}</td>
+                        <td className={cls(a.dietz)} title={`${f(a.gain)} sobre ${f(a.avgCapital)} de capital promedio`}>{pc(a.dietz)}</td>
                         <td className="strong">{f(a.value)}</td>
                       </tr>
                     ))}
@@ -2337,6 +2358,11 @@ function App() {
                 </table>
               </div>
             </div>
+            <p className="note">
+              Solo la bolsa; para bolsa + crypto mira la pestaña Total. <b>Rendimiento</b> = ponderado en el tiempo: se encadena el % de cada mes,
+              así un depósito grande no lo sube ni lo baja; es el mismo método de la pestaña SP500. <b>Sobre lo aportado</b> = ganancia ÷ capital
+              promedio del año (Modified Dietz): cada depósito o retiro cuenta solo por los meses que estuvo invertido. Los traspasos a crypto cuentan como retiros.
+            </p>
           </div>
         </section>
       )}
