@@ -98,6 +98,7 @@ button, input { font-family: inherit; }
 /* Etiqueta pastel para variaciones */
 .tag { align-self: flex-start; display: inline-flex; align-items: center; font: 500 11.5px/1 var(--font-mono); padding: 4px 8px; border-radius: 999px; background: var(--gray-bg); color: var(--text-muted); white-space: nowrap; }
 .tag.p { background: var(--gain-bg); color: var(--gain); } .tag.n { background: var(--loss-bg); color: var(--loss); }
+.title-tag { align-self: center; }
 .kpi.hero { grid-column: span 2; grid-row: span 2; padding: 28px 30px 24px; gap: 10px; }
 .hero-line { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .hero-val { font: 400 56px/1 var(--font-serif); letter-spacing: -.03em; }

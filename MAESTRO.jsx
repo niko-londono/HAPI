@@ -1179,6 +1179,14 @@ function App() {
     }).reverse();
   }, [years, portfolioData]);
 
+  // Promedio anual de la columna Rendimiento: se encadenan los años y se lleva a 12 meses (compuesto),
+  // así un año parcial (2025: 7 meses) no pesa como uno completo.
+  const annualAvg = useMemo(() => {
+    const months = annualBolsa.reduce((t, a) => t + a.months, 0);
+    const growth = annualBolsa.reduce((g, a) => g * (1 + a.twr / 100), 1);
+    return { months, cum: (growth - 1) * 100, ann: months > 0 ? (Math.pow(growth, 12 / months) - 1) * 100 : 0 };
+  }, [annualBolsa]);
+
   // Crecimiento del dashboard: bolsa + crypto (mismo cálculo que Anual). Los traspasos a crypto quedan dentro del portafolio.
   const dashTotal = annual.find(a => a.year === dashYear);
   const grow = {
@@ -2330,7 +2338,13 @@ function App() {
         <section aria-label="Anual">
           <div className="section reveal">
             <div className="section-header">
-              <h2 className="section-title">Rendimiento anual <span className="section-sub">solo bolsa</span></h2>
+              <h2 className="section-title">
+                Rendimiento anual <span className="section-sub">solo bolsa</span>
+                <span
+                  className={`tag title-tag ${cls(annualAvg.ann)}`}
+                  title={`Promedio anual compuesto de la columna Rendimiento: ${pc(annualAvg.cum)} en ${annualAvg.months} meses, llevado a 12 meses`}
+                >{`promedio ${pc(annualAvg.ann)} anual`}</span>
+              </h2>
             </div>
             <div className="card table-card">
               <div className="table-scroll">
